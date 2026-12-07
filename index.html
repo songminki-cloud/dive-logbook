@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JD 다이빙 로그북</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 사진첩처럼 다시 넘겨보는 개인 기록. 숫자는 크게, 글은 짧게.
+   IDEA: 다이버의 해도(海圖)에 핀을 꽂고, 그 옆에 날마다 붙인 사진 스크랩.
+   PICTURE: 남청 바다에 모래색 땅, 산호색 핀. 세부·보홀은 확대 창.
+   COLOUR and TYPE: 깊은 남청 #0a2a3d, 모래 #e9dfc6, 산호 #ff6a4d. Gothic A1 + IBM Plex Sans KR.
+   LAYOUT: 해도 띠(총 로그·장소·지도) → 바닷속에서 본 것 → 여행별 하루 카드(더보기로 다이브 상세). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfaf6,#04141d);--ink:light-dark(#10232d,#e6f0f2);--mute:light-dark(#5b6b71,#91a9b0);
+ --sea:#0a2a3d;--sea2:#0d3a52;--sand:#e9dfc6;--coral:#ff6a4d;--aqua:#4fc1d0;
+ --card:light-dark(#ffffff,#0a2230);--line:light-dark(#e2ddd0,#173c4c);--field:light-dark(#f4f2ec,#061b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Gothic A1",sans-serif;margin:0;text-wrap:balance;line-height:1.1}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.hero{background:var(--sea);color:#eaf6f7}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.big{display:flex;align-items:baseline;gap:10px;margin:22px 0 4px}
+.big b{font:800 clamp(84px,13vw,150px)/.9 "Gothic A1";color:#fff;letter-spacing:-.02em}
+.big span{font:800 28px "Gothic A1";color:var(--sand)}
+.est{color:#b9dbe1;margin:0}.est b{color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;color:#b9dbe1}.facts b{color:#fff;font-size:20px;margin-right:3px}
+.places{margin:26px 0 0;padding:0;list-style:none;border-top:1px solid rgba(233,223,198,.2)}
+.places li{border-bottom:1px solid rgba(233,223,198,.2)}
+.places button{all:unset;cursor:pointer;display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 0;min-height:44px}
+.places button:focus-visible{outline:2px solid var(--aqua)}
+.places i{width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,106,77,.25)}
+.places strong{font:800 19px "Gothic A1"}.places small{display:block;color:#9fc6cd;font-size:13px}
+.places small.cty{display:inline;font:500 13px "IBM Plex Sans KR";margin-left:4px}.places .run{display:block;color:#d7e9ec;font:500 14px/1.6 "IBM Plex Sans KR";font-variant-numeric:tabular-nums}.places .run s{text-decoration:none;color:#9fc6cd;font-size:12px;margin-left:8px}
+.places em{font-style:normal;font:800 22px "Gothic A1";color:var(--sand);white-space:nowrap}.places em s{text-decoration:none;font:500 14px "IBM Plex Sans KR";color:#9fc6cd;margin-left:3px}
+.map{position:relative;aspect-ratio:1000/1147;background:linear-gradient(180deg,#0d3a52,#0a2a3d);border-radius:16px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .lab{font:800 22px "Gothic A1";fill:#fff;paint-order:stroke;stroke:#0a2a3d;stroke-width:6px}
+.map .sub{font:500 16px "IBM Plex Sans KR";fill:#cfe7eb;paint-order:stroke;stroke:#0a2a3d;stroke-width:5px}
+.map a{cursor:pointer}
+.mapnote{font-size:13px;color:#9fc6cd;margin:8px 2px 0}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:22px}
+.lead{color:var(--mute);margin:6px 0 20px}
+.seen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.tile{all:unset;cursor:pointer;position:relative;border-radius:14px;overflow:hidden;background:var(--sea);aspect-ratio:4/3}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tile:hover img{transform:scale(1.04)}
+.tile:focus-visible{outline:3px solid var(--coral)}
+.tile div{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(4,20,29,.85));color:#fff}
+.tile b{font:800 20px "Gothic A1";display:block}.tile span{font-size:13px;color:#d3e8ec}
+.trip{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);scroll-margin-top:16px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.trip .th{position:sticky;top:16px}
+.trip h3{font-size:clamp(22px,2.6vw,28px)}
+.trip .meta{color:var(--mute);margin:8px 0 0;font-size:15px}.trip .tl{font:800 24px 'Gothic A1';color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:16px}
+.day:target{outline:3px solid var(--coral)}
+.ph{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:16/8;background:var(--sea)}
+.ph button{all:unset;cursor:pointer;overflow:hidden}.ph button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button:first-child{grid-row:1/3}
+.ph.n1{grid-template-columns:1fr;grid-template-rows:1fr}.ph.n2{grid-template-rows:1fr}.ph.n2 button:first-child{grid-row:auto}
+.db{padding:14px 16px 16px}
+.dh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.dh h4{margin:0;font:800 21px "Gothic A1"}.dh h4 small{font:500 14px "IBM Plex Sans KR";color:var(--mute);margin-left:6px}
+.pill{flex:none;font:800 15px "Gothic A1";background:var(--sea);color:#fff;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.pill.zero{background:transparent;color:var(--coral);border:1.5px solid var(--coral)}
+.where{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tags span{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--field);border:1px solid var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.more{all:unset;cursor:pointer;font:600 14px "IBM Plex Sans KR";color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.more:focus-visible{outline:2px solid var(--aqua)}
+.more::after{content:"▾";transition:transform .2s}.more[aria-expanded=true]::after{transform:rotate(180deg)}
+.detail{margin-top:12px;display:none}.detail.on{display:block}
+.dive{border-top:1px dashed var(--line);padding:12px 0}
+.dive .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.dive .t b{font:800 16px "Gothic A1"}.dive .t span{color:var(--mute);font-size:13px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:8px 0;border-radius:8px;overflow:hidden}
+.thumbs img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.memo{font-size:13px;color:var(--mute);margin:4px 0}
+.src{font-size:13px}.src .row{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.src .disk{flex:none;font-weight:600;width:5.8em}.src code{flex:1;font:12px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--mute)}
+.src button,.copy{flex:none;min-height:30px;font:600 12px "IBM Plex Sans KR";border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:0 9px;cursor:pointer}
+details{font-size:13px;margin-top:4px}summary{cursor:pointer;color:var(--mute);min-height:30px;display:flex;align-items:center}
+details ul{margin:4px 0 0;padding-left:18px;max-height:180px;overflow:auto;font-family:ui-monospace,Menlo,monospace}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px}
+.f label{font-size:12px;color:var(--mute);display:block}
+.f input,.f textarea{width:100%;font:16px "IBM Plex Sans KR";color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:40px}
+.f .w{grid-column:1/-1}.f textarea{min-height:56px;resize:vertical}
+.f input:focus,.f textarea:focus{outline:2px solid var(--aqua)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px 14px;margin:8px 0 0}.notes dt{font-size:12px;color:var(--mute)}.notes dd{margin:0;font-weight:600}
+footer{color:var(--mute);font-size:14px}footer p{margin:0 0 8px;max-width:70ch}
+.lb{position:fixed;inset:0;background:rgba(2,12,18,.94);display:none;z-index:9;align-items:center;justify-content:center;padding:16px}
+.lb.on{display:flex}.lb figure{margin:0;max-width:min(1200px,100%);color:#eaf6f7}
+.lb img{max-height:78vh;width:auto;margin:0 auto;border-radius:8px}
+.lb figcaption{margin-top:10px;font-size:15px;text-align:center}
+.lb button{position:absolute;min-width:48px;min-height:48px;border:0;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+.lb .x{top:14px;right:14px}.lb .p{left:10px;top:50%}.lb .n{right:10px;top:50%}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.trip{grid-template-columns:1fr;gap:4px}.trip .th{position:static}}
+@media(max-width:600px){.f{grid-template-columns:1fr 1fr}.ph{aspect-ratio:16/10}}
+@media(prefers-reduced-motion:reduce){.tile img{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap hgrid">
+ <div>
+  <h1>JD 다이빙 로그북</h1>
+  <div class="big"><b id="tot">–</b><span>로그</span></div>
+  <div class="facts" id="facts"></div>
+  <ul class="places" id="places"></ul>
+ </div>
+ <div>
+  <div class="map"><svg id="map" role="img" aria-label="다이빙한 곳 지도"></svg></div>
+ </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <h2>바닷속에서 본 것</h2>
+ <div class="seen" id="seen"></div>
+</div></section>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+ <h2>다이빙한 날</h2>
+ <div id="trips"></div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+ <p>로그 수: 체험다이빙과 풀 교육은 세지 않았습니다. 다이브는 카메라 촬영 시각으로 나눴고, 영상이 없는 다이브는 JD가 기억하는 횟수로 채웠습니다.</p>
+ <p>지도 데이터는 Natural Earth(공개 자료)입니다.</p>
+</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+ <button class="x" type="button" aria-label="닫기">×</button><button class="p" type="button" aria-label="이전">‹</button><button class="n" type="button" aria-label="다음">›</button>
+ <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='일월화수목금토';
+const FIELDS=[['logs','로그 수',''],['point','포인트',''],['depth','최대수심','m'],['mins','다이브 시간','분'],['temp','수온','°C'],['buddy','버디',''],['shop','샵',''],['note','메모','']];
+let D=[],P={},PH={},M={},NOTES={};
+
+const val=(d,k)=>{const v=NOTES[d.id]?.[k];return v!==undefined&&v!==''?v:(k==='buddy'?d.buddy:k==='shop'?d.shop:k==='logs'?String(d.logs):'')};
+const nlog=d=>Math.max(0,Math.round(+val(d,'logs')||0));
+const dateTxt=s=>{const [y,m,d]=s.split('-').map(Number);if(!d)return P.days?.[s]?.label||`${y}년 ${m}월`;const w=WD[new Date(y,m-1,d).getDay()];return `${m}월 ${d}일 (${w})`};
+const placeOf=trip=>P.trips.find(t=>t.trip===trip)?.place;
+const photo=k=>PH[k]?.file;
+
+function days(){
+ const g=[];D.forEach(d=>{let x=g.find(y=>y.date===d.date);if(!x){x={date:d.date,trip:d.trip,dives:[]};g.push(x)}x.dives.push(d)});
+ g.forEach(x=>{x.logs=x.dives.reduce((a,d)=>a+nlog(d),0);x.fun=x.dives.every(d=>d.kind==='펀 다이빙');x.info=P.days[x.date]||{photos:[],seen:[]};x.est=x.fun&&x.logs<3&&!x.info.confirmed?3:x.logs});
+ return g;
+}
+
+// 여행 기간: 2026.6.5–7 / 2025.12.27–30 / 2023.4 (날짜 미상)
+function period(ds){const p=ds.map(d=>d.split('-').map(Number)),[a,b]=[p[0],p[p.length-1]];
+ if(a.length<3)return `${a[0]}.${a[1]} (날짜 미상)`;
+ const h=`${a[0]}.${a[1]}.${a[2]}`;if(ds.length===1||ds[0]===ds[ds.length-1])return h;
+ return a[1]===b[1]?`${h}–${b[2]}`:`${h}–${b[1]}.${b[2]}`}
+function hero(G){
+ const t=G.reduce((a,x)=>a+x.logs,0),e=G.reduce((a,x)=>a+x.est,0);
+ $('#tot').textContent=t;
+ const places=Object.keys(P.places),trips=P.trips.length,dd=G.filter(x=>x.date.length>7).length;
+ $('#facts').innerHTML=`<span><b>${places.length}</b>곳</span><span><b>${trips}</b>번 여행</span><span><b>${dd}</b>일 바다</span><span><b>2023–2026</b></span>`;
+ $('#places').innerHTML=places.map(id=>{const p=P.places[id],ts=P.trips.filter(t=>t.place===id),ds=G.filter(x=>placeOf(x.trip)===id);
+  const l=ds.reduce((a,x)=>a+x.logs,0);
+  const runs=ts.map(t=>{const td=t.from?[t.from,t.to]:G.filter(x=>x.trip===t.trip).map(x=>x.date).sort(),tl=G.filter(x=>x.trip===t.trip).reduce((a,x)=>a+x.logs,0);
+   return `<span class="run">${esc(period(td))}<s>${tl?tl+'로그':'체험다이빙'}</s></span>`}).join('');
+  return `<li><button type="button" data-go="${esc(ts[0]?.trip)}"><i></i><span><strong>${esc(p.name)} <small class="cty">${esc(p.country)}</small></strong>${runs}</span><em>${l}<s>로그</s></em></button></li>`}).join('');
+}
+
+function proj(v,lat,lon){const mer=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI;const y0=mer(v.lat[0]),y1=mer(v.lat[1]);return [(lon-v.lon[0])/(v.lon[1]-v.lon[0])*v.w,(y1-mer(lat))/(y1-y0)*v.h]}
+function drawMap(G){
+ const o=M.overview,v=M.visayas,s=$('#map');s.setAttribute('viewBox',`0 0 ${o.w} ${o.h}`);
+ const logsAt=id=>G.filter(x=>placeOf(x.trip)===id).reduce((a,x)=>a+x.logs,0);
+ const pin=(x,y,id,r)=>`<circle cx="${x}" cy="${y}" r="${r+10}" fill="rgba(255,106,77,.25)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff6a4d" stroke="#fff" stroke-width="3"/>`;
+ const R=id=>Math.max(9,Math.min(22,6+Math.sqrt(logsAt(id))*2.6));
+ // 확대 창: 세부·보홀
+ const ix=470,iy=300,iw=360,ih=iw*v.h/v.w,sc=iw/v.w;
+ const go=id=>esc(P.trips.find(t=>t.place===id)?.trip||'');
+ let out=`<path d="${o.d}" fill="#e9dfc6" opacity=".95"/>`;
+ // 위경도 격자
+ for(let lon=120;lon<=145;lon+=5){const [x]=proj(o,20,lon);out+=`<line x1="${x}" x2="${x}" y1="0" y2="${o.h}" stroke="rgba(233,223,198,.08)"/>`}
+ for(let lat=10;lat<=40;lat+=5){const [,y]=proj(o,lat,130);out+=`<line y1="${y}" y2="${y}" x1="0" x2="${o.w}" stroke="rgba(233,223,198,.08)"/>`}
+ const [vx0,vy0]=proj(o,v.lat[1],v.lon[0]),[vx1,vy1]=proj(o,v.lat[0],v.lon[1]);
+ out+=`<rect x="${vx0}" y="${vy0}" width="${vx1-vx0}" height="${vy1-vy0}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><line x1="${vx1}" y1="${vy0}" x2="${ix-4}" y2="${iy+ih+4}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>`;
+ out+=`<g><rect x="${ix-4}" y="${iy-4}" width="${iw+8}" height="${ih+8}" rx="10" fill="#0a2a3d" stroke="#fff" stroke-width="2"/><svg x="${ix}" y="${iy}" width="${iw}" height="${ih}" viewBox="0 0 ${v.w} ${v.h}"><rect width="${v.w}" height="${v.h}" fill="#0d3a52"/><path d="${v.d}" fill="#e9dfc6"/></svg>`;
+ Object.entries(P.places).forEach(([id,p])=>{if(!p.inset)return;const [x,y]=proj(v,p.lat,p.lon),X=ix+x*sc,Y=iy+y*sc;
+  out+=`<a href="#" data-go="${go(id)}">${pin(X,Y,id,R(id))}<text class="lab" x="${X+R(id)+8}" y="${Y-2}">${esc(p.name)}</text><text class="sub" x="${X+R(id)+8}" y="${Y+20}">${logsAt(id)}로그</text></a>`});
+ out+=`<text class="sub" x="${ix+8}" y="${iy+22}">필리핀 비사야 확대</text></g>`;
+ Object.entries(P.places).forEach(([id,p])=>{if(p.inset)return;const [x,y]=proj(o,p.lat,p.lon),r=R(id),left=p.labelLeft;
+  out+=`<a href="#" data-go="${go(id)}">${pin(x,y,id,r)}<text class="lab" x="${left?x-r-8:x+r+8}" y="${y-2}" text-anchor="${left?'end':'start'}">${esc(p.name)}</text><text class="sub" x="${left?x-r-8:x+r+8}" y="${y+20}" text-anchor="${left?'end':'start'}">${logsAt(id)}로그</text></a>`});
+ s.innerHTML=out;
+}
+
+function seen(){
+ $('#seen').innerHTML=P.seen.map((s,i)=>{const d=D.find(x=>x.date===s.day);const p=P.places[placeOf(d?.trip)];
+  return `<button class="tile" type="button" data-lb="seen" data-i="${i}"><img loading="lazy" src="${esc(photo(s.photo))}" alt="${esc(s.name)}"><div><b>${esc(s.name)}</b><span>${esc(p?.name||'')} · ${esc(dateTxt(s.day))} ${esc(s.day.slice(0,4))}</span></div></button>`}).join('');
+}
+
+function field(d){
+ const n=NOTES[d.id]||{};
+ const rows=FIELDS.filter(([k])=>k!=='logs'&&n[k]!==undefined&&n[k]!=='').map(([k,l,u])=>`<div><dt>${l}</dt><dd>${esc(n[k])}${u?' '+u:''}</dd></div>`);
+ return rows.length?`<dl class="notes">${rows.join('')}</dl>`:'';
+}
+function diveHtml(d){
+ return `<div class="dive"><div class="t"><b>${esc(d.time||'시간 모름')}</b><span>${nlog(d)?nlog(d)+'로그':'로그 카운트 제외'} · 영상 ${d.videos} · 사진 ${d.photos}</span></div>
+  ${d.thumbs.length?`<div class="thumbs">${d.thumbs.map(t=>`<img loading="lazy" src="${esc(t)}" alt="">`).join('')}</div>`:''}
+  ${d.memo?`<p class="memo">${esc(d.memo)}</p>`:''}
+  ${field(d)}</div>`;
+}
+function dayHtml(x){
+ const ph=x.info.photos.slice(0,3),n=ph.length;
+ const cap=x.info.seen.join(' · ');
+ const lg=x.logs?`<span class="pill">${x.logs}로그</span>`:`<span class="pill zero">카운트 제외</span>`;
+ const hint='';
+ const id='d'+x.date;
+ return `<article class="day" id="${esc(id)}">
+  ${n?`<div class="ph n${n}">${ph.map((k,i)=>`<button type="button" data-lb="day" data-day="${esc(x.date)}" data-i="${i}"><img loading="lazy" src="${esc(photo(k))}" alt=""></button>`).join('')}</div>`:''}
+  <div class="db"><div class="dh"><h4>${esc(dateTxt(x.date))}${x.date.length>7||x.info.label?`<small>${esc(x.date.slice(0,4))}</small>`:''}</h4>${lg}</div>
+  <p class="where">${esc(P.places[placeOf(x.trip)]?.name||'')}${x.info.where?' · '+esc(x.info.where):''}</p>
+  ${x.info.seen.length?`<div class="tags">${x.info.seen.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+  ${hint}
+  <button class="more" type="button" aria-expanded="false" data-more="${esc(id)}">다이브 ${x.dives.length}개 자세히</button>
+  <div class="detail" id="m-${esc(id)}">${x.dives.map(diveHtml).join('')}</div></div></article>`;
+}
+function trips(G){
+ $('#trips').innerHTML=P.trips.map(t=>{const ds=G.filter(x=>x.trip===t.trip);if(!ds.length)return '';
+  const l=ds.reduce((a,x)=>a+x.logs,0),e=ds.reduce((a,x)=>a+x.est,0);
+  return `<section class="trip" id="t-${esc(t.trip.replace(/\s+/g,'-'))}"><div class="th"><h3>${esc(t.trip)}</h3><p class="meta"><b class="tl">${l?l+'로그':'로그 카운트 제외'}</b><br>${esc(P.places[t.place].name)} · ${ds.length}일${t.note?'<br>'+esc(t.note):''}</p></div><div class="days">${ds.map(dayHtml).join('')}</div></section>`}).join('');
+}
+function all(){const G=days();hero(G);drawMap(G);trips(G)}
+
+// 이동
+function goTrip(trip){const el=document.getElementById('t-'+trip.replace(/\s+/g,'-'));el?.scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();goTrip(g.dataset.go);return}
+ const m=e.target.closest('[data-more]');if(m){const on=m.getAttribute('aria-expanded')!=='true';m.setAttribute('aria-expanded',on);document.getElementById('m-'+m.dataset.more).classList.toggle('on',on);m.textContent=on?'접기':`다이브 ${m.closest('.day').querySelectorAll('.dive').length}개 자세히`;return}
+ const l=e.target.closest('[data-lb]');if(l){openLb(l);return}
+});
+// 사진 크게 보기
+let L=[],li=0;
+function openLb(b){
+ if(b.dataset.lb==='seen')L=P.seen.map(s=>({src:photo(s.photo),cap:`${s.name} · ${P.places[placeOf(D.find(x=>x.date===s.day)?.trip)]?.name||''} · ${dateTxt(s.day)} ${s.day.slice(0,4)}`,day:s.day}));
+ else{const x=days().find(y=>y.date===b.dataset.day);L=x.info.photos.map(k=>({src:photo(k),cap:`${dateTxt(x.date)} ${x.date.slice(0,4)} · ${P.places[placeOf(x.trip)].name}`,day:x.date}))}
+ li=+b.dataset.i;showLb();$('#lb').classList.add('on');$('#lb .x').focus();
+}
+function showLb(){const it=L[li];$('#lbimg').src=it.src;$('#lbcap').textContent=it.cap}
+const closeLb=()=>$('#lb').classList.remove('on');
+$('#lb').addEventListener('click',e=>{if(e.target.matches('.x')||e.target===$('#lb'))closeLb();if(e.target.matches('.p')){li=(li-1+L.length)%L.length;showLb()}if(e.target.matches('.n')){li=(li+1)%L.length;showLb()}});
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'){li=(li-1+L.length)%L.length;showLb()}if(e.key==='ArrowRight'){li=(li+1)%L.length;showLb()}});
+
+Promise.all(['dives.json','picks.json','photos.json','map.json','notes.json'].map(f=>fetch(f).then(r=>r.json())))
+ .then(([d,p,ph,m,n])=>{D=d;P=p;PH=ph;M=m;NOTES=n;seen();all()})
+ .catch(()=>{$('#trips').textContent='데이터를 불러오지 못했습니다.'});
+}
+</script>
+</body>
+</html>
